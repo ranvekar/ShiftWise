@@ -1,13 +1,20 @@
+using Microsoft.EntityFrameworkCore;
+using ShiftWise.Api.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddSingleton<ShiftWise.Api.Services.EmployeeStore>();
-builder.Services.AddSingleton<ShiftWise.Api.Services.ShiftStore>();
-builder.Services.AddSingleton<ShiftWise.Api.Services.AssignmentStore>();
+builder.Services.AddScoped<ShiftWise.Api.Services.AssignmentService>();
 builder.Services.AddOpenApi();
+var databasePath = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "shiftwise.db");
+
+builder.Services.AddDbContext<ShiftWiseDbContext>(options =>
+    options.UseSqlite($"Data Source={databasePath}"));
 
 var app = builder.Build();
 

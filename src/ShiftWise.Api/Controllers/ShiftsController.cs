@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShiftWise.Api.Data;
 using ShiftWise.Api.Models;
-using ShiftWise.Api.Services;
 
 namespace ShiftWise.Api.Controllers;
 
@@ -8,23 +9,30 @@ namespace ShiftWise.Api.Controllers;
 [Route("api/shifts")]
 public class ShiftsController : ControllerBase
 {
-    private readonly ShiftStore _store;
+    private readonly ShiftWiseDbContext _db;
 
-    public ShiftsController(ShiftStore store)
+    public ShiftsController(ShiftWiseDbContext db)
     {
-        _store = store;
+        _db = db;
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Shift>> GetAll()
+    public async Task<ActionResult<IEnumerable<Shift>>> GetAll()
     {
-        return Ok(_store.GetAll());
+        var shifts = await _db.Shifts
+            .AsNoTracking()
+            .OrderBy(shift => shift.Id)
+            .ToListAsync();
+
+        return Ok(shifts);
     }
 
     [HttpGet("{id:int}")]
-    public ActionResult<Shift> GetById(int id)
+    public async Task<ActionResult<Shift>> GetById(int id)
     {
-        var shift = _store.GetById(id);
+        var shift = await _db.Shifts
+            .AsNoTracking()
+            .FirstOrDefaultAsync(shift => shift.Id == id);
 
         if (shift is null)
         {
@@ -35,11 +43,17 @@ public class ShiftsController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Shift> Create(CreateShiftRequest request)
+    public async Task<ActionResult<Shift>> Create(
+        CreateShiftRequest request)
     {
-        var shift = _store.Add(
-            request.Start!.Value,
-            request.End!.Value);
+        var shift = new Shift
+        {
+            Start = request.Start!.Value,
+            End = request.End!.Value
+        };
+
+        _db.Shifts.Add(shift);
+        await _db.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(GetById),

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShiftWise.Api.Data;
 using ShiftWise.Api.Models;
-using ShiftWise.Api.Services;
 
 namespace ShiftWise.Api.Controllers;
 
@@ -8,23 +9,30 @@ namespace ShiftWise.Api.Controllers;
 [Route("api/employees")]
 public class EmployeesController : ControllerBase
 {
-    private readonly EmployeeStore _store;
+    private readonly ShiftWiseDbContext _db;
 
-    public EmployeesController(EmployeeStore store)
+    public EmployeesController(ShiftWiseDbContext db)
     {
-        _store = store;
+        _db = db;
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Employee>> GetAll()
+    public async Task<ActionResult<IEnumerable<Employee>>> GetAll()
     {
-        return Ok(_store.GetAll());
+        var employees = await _db.Employees
+            .AsNoTracking()
+            .OrderBy(employee => employee.Id)
+            .ToListAsync();
+
+        return Ok(employees);
     }
 
     [HttpGet("{id:int}")]
-    public ActionResult<Employee> GetById(int id)
+    public async Task<ActionResult<Employee>> GetById(int id)
     {
-        var employee = _store.GetById(id);
+        var employee = await _db.Employees
+            .AsNoTracking()
+            .FirstOrDefaultAsync(employee => employee.Id == id);
 
         if (employee is null)
         {
@@ -35,9 +43,16 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult<Employee> Create(CreateEmployeeRequest request)
+    public async Task<ActionResult<Employee>> Create(
+        CreateEmployeeRequest request)
     {
-        var employee = _store.Add(request.Name);
+        var employee = new Employee
+        {
+            Name = request.Name.Trim()
+        };
+
+        _db.Employees.Add(employee);
+        await _db.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(GetById),

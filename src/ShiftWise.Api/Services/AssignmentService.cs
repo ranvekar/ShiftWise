@@ -1,0 +1,73 @@
+using Microsoft.EntityFrameworkCore;
+using ShiftWise.Api.Data;
+using ShiftWise.Api.Models;
+
+namespace ShiftWise.Api.Services;
+
+public class AssignmentService
+{
+    private readonly ShiftWiseDbContext _db;
+
+    public AssignmentService(ShiftWiseDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<AssignmentResult> AssignAsync(
+        int employeeId,
+        int shiftId)
+    {
+        await using var transaction =
+            await _db.Database.BeginTransactionAsync();
+
+        var employeeExists = await _db.Employees
+            .AnyAsync(employee => employee.Id == employeeId);
+
+        if (!employeeExists)
+        {
+            return new(AssignmentOutcome.EmployeeNotFound);
+        }
+
+        var shift = await _db.Shifts
+            .AsNoTracking()
+            .FirstOrDefaultAsync(shift => shift.Id == shiftId);
+
+        if (shift is null)
+        {
+            return new(AssignmentOutcome.ShiftNotFound);
+        }
+
+        var assignedShifts = await (
+            from assignment in _db.ShiftAssignments
+            join existingShift in _db.Shifts
+                on assignment.ShiftId equals existingShift.Id
+            where assignment.EmployeeId == employeeId
+            select existingShift
+        )
+        .AsNoTracking()
+        .ToListAsync();
+
+        var hasConflict = assignedShifts.Any(existingShift =>
+            existingShift.Id == shiftId ||
+            ShiftRules.Overlap(existingShift, shift));
+
+        if (hasConflict)
+        {
+            return new(AssignmentOutcome.Conflict);
+        }
+
+        var newAssignment = new ShiftAssignment
+        {
+            EmployeeId = employeeId,
+            ShiftId = shiftId
+        };
+
+        _db.ShiftAssignments.Add(newAssignment);
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return new(
+            AssignmentOutcome.Created,
+            newAssignment);
+    }
+}

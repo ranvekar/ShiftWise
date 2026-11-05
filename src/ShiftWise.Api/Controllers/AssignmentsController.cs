@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShiftWise.Api.Data;
 using ShiftWise.Api.Models;
 using ShiftWise.Api.Services;
 
@@ -8,37 +10,54 @@ namespace ShiftWise.Api.Controllers;
 [Route("api/shifts/{shiftId:int}/assignments")]
 public class AssignmentsController : ControllerBase
 {
-    private readonly AssignmentStore _assignments;
-    private readonly ShiftStore _shifts;
+    private readonly AssignmentService _service;
+    private readonly ShiftWiseDbContext _db;
 
     public AssignmentsController(
-        AssignmentStore assignments,
-        ShiftStore shifts)
+        AssignmentService service,
+        ShiftWiseDbContext db)
     {
-        _assignments = assignments;
-        _shifts = shifts;
+        _service = service;
+        _db = db;
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<ShiftAssignment>> GetForShift(int shiftId)
+    public async Task<ActionResult<IEnumerable<ShiftAssignment>>>
+        GetForShift(int shiftId)
     {
-        if (_shifts.GetById(shiftId) is null)
+        var shiftExists = await _db.Shifts
+            .AnyAsync(shift => shift.Id == shiftId);
+
+        if (!shiftExists)
         {
             return NotFound(new { message = "Shift not found." });
         }
 
-        return Ok(_assignments.GetForShift(shiftId));
+        var assignments = await _db.ShiftAssignments
+            .AsNoTracking()
+            .Where(assignment => assignment.ShiftId == shiftId)
+            .OrderBy(assignment => assignment.Id)
+            .ToListAsync();
+
+        return Ok(assignments);
     }
 
     [HttpPost]
-    public ActionResult<ShiftAssignment> Create(
+    public async Task<ActionResult<ShiftAssignment>> Create(
         int shiftId,
         CreateAssignmentRequest request)
     {
-        var result = _assignments.Assign(request.EmployeeId, shiftId);
+        var result = await _service.AssignAsync(
+            request.EmployeeId,
+            shiftId);
 
         return result.Outcome switch
         {
+            AssignmentOutcome.Created =>
+                StatusCode(
+                    StatusCodes.Status201Created,
+                    result.Assignment),
+
             AssignmentOutcome.EmployeeNotFound =>
                 NotFound(new { message = "Employee not found." }),
 
@@ -48,12 +67,13 @@ public class AssignmentsController : ControllerBase
             AssignmentOutcome.Conflict =>
                 Conflict(new
                 {
-                    message = "Employee already has an overlapping shift."
+                    message =
+                        "Employee is already assigned to this shift " +
+                        "or has an overlapping shift."
                 }),
 
-            _ => StatusCode(
-                StatusCodes.Status201Created,
-                result.Assignment)
+            _ => throw new InvalidOperationException(
+                "Unexpected assignment outcome.")
         };
     }
 }
