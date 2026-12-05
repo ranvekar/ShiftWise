@@ -25,6 +25,10 @@ a focus on business rules, API design, persistence and automated tests.
 - Reject duplicate and overlapping assignments.
 - Retrieve assignments for a shift.
 - Persist employees, shifts and assignments across application restarts.
+- React/TypeScript schedule overview.
+- Date-range filtering with validation.
+- Loading, error and empty states.
+- Responsive schedule table.
 
 ## Scheduling rules
 
@@ -81,6 +85,41 @@ dotnet run --project src/ShiftWise.Api -- --urls http://localhost:5080
 
 The database is created as `shiftwise.db` in the API project's content
 directory. Database files are excluded from Git. New databases are empty.
+
+## Run the frontend
+
+Prerequisite: Node.js 24 with npm.
+
+Start the API from the repository root:
+
+```bash
+dotnet run --project src/ShiftWise.Api -- --urls http://localhost:5174
+```
+
+In a second terminal:
+
+```bash
+cd src/shiftwise-web
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173.
+
+During development, Vite forwards `/api` requests to the backend on
+port 5174. Both applications must be running.
+
+The interface displays dates in the browser's local time zone and
+converts filter inputs to UTC when calling the API.
+
+Validate the frontend:
+
+```bash
+npm run build
+npm run lint
+```
+
+Production hosting for the frontend and API is not yet configured.
 
 ## API endpoints
 
