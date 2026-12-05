@@ -147,8 +147,7 @@ Tests cover overlap scenarios and rejection without saving an invalid
 assignment. The database service test uses a separate in-memory SQLite
 database.
 
-HTTP integration tests, concurrent-request tests and migration tests
-are not yet implemented.
+HTTP integration tests cover employee creation, retrieval through the Location header, and rejection of blank names without saving data. Concurrent-request tests are not yet implemented. The HTTP test host also applies database migrations to a fresh temporary SQLite database.
 
 ## Project structure
 
