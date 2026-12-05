@@ -149,6 +149,8 @@ database.
 
 HTTP integration tests cover employee creation, retrieval through the Location header, and rejection of blank names without saving data. Concurrent-request tests are not yet implemented. The HTTP test host also applies database migrations to a fresh temporary SQLite database.
 
+HTTP integration tests also cover assigning an employee to overlapping shifts: the API returns 409 Conflict, preserves the original assignment, and does not save the rejected assignment.
+
 ## Project structure
 
 - `src/ShiftWise.Api/Controllers`: HTTP endpoints.
