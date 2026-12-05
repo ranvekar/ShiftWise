@@ -95,6 +95,7 @@ directory. Database files are excluded from Git. New databases are empty.
 | GET | `/api/shifts/{shiftId}/assignments` | List a shift's assignments |
 | POST | `/api/shifts/{shiftId}/assignments` | Assign an employee |
 | DELETE | `/api/shifts/{shiftId}/assignments/{assignmentId}` | Remove an assignment |
+| GET | `/api/shifts/{shiftId}/available-employees` | List employees without conflicting assignments |
 
 Responses include:
 

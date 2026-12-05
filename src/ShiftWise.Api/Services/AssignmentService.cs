@@ -70,4 +70,47 @@ public class AssignmentService
             AssignmentOutcome.Created,
             newAssignment);
     }
+
+    public async Task<List<Employee>?> GetAvailableEmployeesAsync(int shiftId)
+    {
+        var shift = await _db.Shifts
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == shiftId);
+
+        if (shift is null)
+        {
+            return null;
+        }
+
+        var assignedShifts = await (
+            from assignment in _db.ShiftAssignments
+            join existingShift in _db.Shifts
+                on assignment.ShiftId equals existingShift.Id
+            select new
+            {
+                assignment.EmployeeId,
+                Shift = existingShift
+            }
+        )
+        .AsNoTracking()
+        .ToListAsync();
+
+        var unavailableEmployeeIds = assignedShifts
+            .Where(item =>
+                item.Shift.Id == shiftId ||
+                ShiftRules.Overlap(item.Shift, shift))
+            .Select(item => item.EmployeeId)
+            .ToHashSet();
+
+        var employees = await _db.Employees
+            .AsNoTracking()
+            .OrderBy(employee => employee.Name)
+            .ThenBy(employee => employee.Id)
+            .ToListAsync();
+
+        return employees
+            .Where(employee =>
+                !unavailableEmployeeIds.Contains(employee.Id))
+            .ToList();
+    }
 }
