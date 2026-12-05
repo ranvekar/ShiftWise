@@ -76,4 +76,28 @@ public class AssignmentsController : ControllerBase
                 "Unexpected assignment outcome.")
         };
     }
+
+    [HttpDelete("{assignmentId:int}")]
+    public async Task<IActionResult> Delete(
+        int shiftId,
+        int assignmentId)
+    {
+        var assignment = await _db.ShiftAssignments
+            .FirstOrDefaultAsync(assignment =>
+                assignment.Id == assignmentId &&
+                assignment.ShiftId == shiftId);
+
+        if (assignment is null)
+        {
+            return NotFound(new
+            {
+                message = "Assignment not found for this shift."
+            });
+        }
+
+        _db.ShiftAssignments.Remove(assignment);
+        await _db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
