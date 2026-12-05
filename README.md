@@ -106,6 +106,24 @@ Responses include:
 - `404 Not Found` for missing employees or shifts.
 - `409 Conflict` for duplicate or overlapping assignments.
 
+### Schedule date filtering
+
+`GET /api/schedule` accepts optional `from` and `to` timestamps.
+
+- Supply both parameters or neither.
+- `to` must be after `from`.
+- Results include shifts that overlap the requested interval.
+- Shifts ending exactly at `from` or starting exactly at `to` are excluded.
+- Without parameters, all assignments are returned.
+- Filtering currently happens in memory.
+
+Example:
+
+```bash
+curl --get http://localhost:5174/api/schedule \
+  --data-urlencode "from=2026-12-07T00:00:00+01:00" \
+  --data-urlencode "to=2026-12-08T00:00:00+01:00"
+
 ## Example workflow
 
 Create an employee:
