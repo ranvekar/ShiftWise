@@ -100,4 +100,19 @@ public class AssignmentsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("/api/shifts/{shiftId:int}/available-employees")]
+    public async Task<ActionResult<IEnumerable<Employee>>>
+        GetAvailableEmployees(int shiftId)
+    {
+        var employees = await _service
+            .GetAvailableEmployeesAsync(shiftId);
+
+        if (employees is null)
+        {
+            return NotFound(new { message = "Shift not found." });
+        }
+
+        return Ok(employees);
+    }
 }
