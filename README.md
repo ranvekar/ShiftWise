@@ -159,7 +159,6 @@ are not yet implemented.
 
 - Backend API only; a React/TypeScript interface is planned.
 - Authentication and authorization are not implemented.
-- Obsolete in-memory stores remain pending cleanup.
 - Overlap checking currently loads an employee's assigned shifts into memory.
 - Concurrent assignment behavior and SQLite lock handling need testing.
 - Employee availability, staffing requirements and weekly views are planned.
