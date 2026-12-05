@@ -1,5 +1,7 @@
 # ShiftWise — Employee Shift Planner
 
+[![.NET CI](https://github.com/ranvekar/ShiftWise/actions/workflows/dotnet.yml/badge.svg)](https://github.com/ranvekar/ShiftWise/actions/workflows/dotnet.yml)
+
 An ASP.NET Core Web API for managing employees, shifts and employee
 assignments. The application prevents employees from being assigned
 to overlapping shifts.
