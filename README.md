@@ -29,6 +29,8 @@ a focus on business rules, API design, persistence and automated tests.
 - Date-range filtering with validation.
 - Loading, error and empty states.
 - Responsive schedule table.
+- Create shifts through the React interface with start and end validation.
+- View all shifts with automatic list refresh after creation.
 
 ## Scheduling rules
 
