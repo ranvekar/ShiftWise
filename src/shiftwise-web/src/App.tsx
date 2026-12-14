@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import CreateEmployeeForm from './components/CreateEmployeeForm'
 import EmployeeList from './components/EmployeeList'
+import CreateShiftForm from './components/CreateShiftForm'
+import ShiftList from './components/ShiftList'
 import './App.css'
 
 type ScheduleEntry = {
@@ -23,6 +25,7 @@ function App() {
   const [filterError, setFilterError] = useState<string | null>(null)
   const [requestUrl, setRequestUrl] = useState('/api/schedule')
   const [employeeRefreshKey, setEmployeeRefreshKey] = useState(0)
+  const [shiftRefreshKey, setShiftRefreshKey] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -113,6 +116,10 @@ function App() {
         onCreated={() => setEmployeeRefreshKey((current) => current + 1)}
       />
       <EmployeeList refreshKey={employeeRefreshKey} />
+            <CreateShiftForm
+        onCreated={() => setShiftRefreshKey((current) => current + 1)}
+      />
+      <ShiftList refreshKey={shiftRefreshKey} />
       <h2>Schedule overview</h2>
       <p>Times and filter inputs use your browser’s local time zone.</p>
 
